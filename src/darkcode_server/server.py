@@ -27,6 +27,7 @@ logging.getLogger("websockets.protocol").setLevel(logging.CRITICAL)
 logging.getLogger("websockets").setLevel(logging.CRITICAL)
 
 from darkcode_server.config import ServerConfig
+from darkcode_server.process import claude_command
 from darkcode_server.security import (
     CertificateManager,
     GuestAccessManager,
@@ -211,7 +212,7 @@ def get_claude_version() -> str:
     """Get Claude Code CLI version."""
     try:
         result = subprocess.run(
-            ["claude", "--version"],
+            claude_command("--version"),
             capture_output=True,
             text=True,
             timeout=5,
@@ -892,15 +893,14 @@ class DarkCodeServer:
                 working_dir = self.config.safe_working_dir
 
             # Build command with streaming and permission handling
-            cmd = [
-                "claude",
+            cmd = claude_command(
                 "-p",  # Print mode for non-interactive streaming
                 "--output-format", "stream-json",
                 "--input-format", "stream-json",
                 "--verbose",  # Required for stream-json
                 "--include-partial-messages",  # Enable streaming deltas
                 "--permission-mode", self.config.permission_mode,
-            ]
+            )
 
             # Add resume flag if resuming a session (session handoff)
             if resume_session_id:

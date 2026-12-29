@@ -29,7 +29,8 @@ classifiers = [
 dependencies = [
     "rich>=13.0.0",
     "click>=8.0.0",
-    "websockets>=12.0",
+    # websockets 17 removed legacy aliases imported by server.py; pin until migrated.
+    "websockets>=12.0,<17.0",
     "qrcode>=7.4",
     "pydantic>=2.0.0",
     "pydantic-settings>=2.0.0",

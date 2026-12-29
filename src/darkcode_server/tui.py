@@ -10,6 +10,7 @@ import TermTk as ttk
 
 from darkcode_server import __version__
 from darkcode_server.config import ServerConfig
+from darkcode_server.process import claude_command
 
 
 def show_banner():
@@ -56,19 +57,18 @@ class SystemCheck:
 
     def check_claude_code(self) -> tuple[bool, str]:
         """Check if Claude Code CLI is installed."""
-        if shutil.which("claude"):
-            try:
-                result = subprocess.run(
-                    ["claude", "--version"],
-                    capture_output=True,
-                    text=True,
-                    timeout=5
-                )
-                if result.returncode == 0:
-                    version = result.stdout.strip().split()[-1] if result.stdout else "unknown"
-                    return True, f"v{version}"
-            except Exception:
-                pass
+        try:
+            result = subprocess.run(
+                claude_command("--version"),
+                capture_output=True,
+                text=True,
+                timeout=5,
+            )
+            if result.returncode == 0:
+                version = result.stdout.strip().split()[-1] if result.stdout else "unknown"
+                return True, f"v{version}"
+        except Exception:
+            pass
         return False, "Not installed"
 
     def check_tailscale(self) -> tuple[bool, str]:
